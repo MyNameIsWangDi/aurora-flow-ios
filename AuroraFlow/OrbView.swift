@@ -29,22 +29,21 @@ struct OrbView: View {
     }
 
     private func ripple(_ i: Int) -> some View {
-        let phase = (t * 0.22 + Double(i) / 3.0).truncatingRemainder(dividingBy: 1.0)
-        let scale = 0.78 + CGFloat(phase) * 0.44
-        let fade = 1.0 - phase
+        let phase: Double = (t * 0.22 + Double(i) / 3.0).truncatingRemainder(dividingBy: 1.0)
+        let scale: CGFloat = 0.78 + CGFloat(phase) * 0.44
+        let fade: Double = 1.0 - phase
+        let colors: [Color] = [
+            Palette.cyan.opacity(fade * 0.65),
+            Palette.violet.opacity(fade * 0.45),
+            Palette.magenta.opacity(fade * 0.60)
+        ]
+        let strokeStyle = LinearGradient(
+            colors: colors,
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
         return Circle()
-            .stroke(
-                LinearGradient(
-                    colors: [
-                        Palette.cyan.opacity(fade * 0.65),
-                        Palette.violet.opacity(fade * 0.45),
-                        Palette.magenta.opacity(fade * 0.60)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                lineWidth: 1.6
-            )
+            .stroke(strokeStyle, lineWidth: 1.6)
             .frame(width: size * 0.82, height: size * 0.82)
             .scaleEffect(scale)
     }
@@ -116,30 +115,28 @@ struct OrbView: View {
     }
 
     private func bar(_ i: Int) -> some View {
-        let u = size / 300.0
-        let idx = Double(i)
-        let waveA = 0.5 + 0.5 * sin(t * 3.1 + idx * 0.48)
-        let waveB = 0.5 + 0.5 * sin(t * 1.7 - idx * 0.23)
-        let waveC = 0.5 + 0.5 * sin(t * 5.3 + idx * 0.11)
-        let amp = waveA * 0.52 + waveB * 0.30 + waveC * 0.18
-        let h = (9.0 + 39.0 * amp) * u
-        let angle = idx / Double(barCount) * 360.0
+        let u: CGFloat = size / 300.0
+        let idx: Double = Double(i)
+        let waveA: Double = 0.5 + 0.5 * sin(t * 3.1 + idx * 0.48)
+        let waveB: Double = 0.5 + 0.5 * sin(t * 1.7 - idx * 0.23)
+        let waveC: Double = 0.5 + 0.5 * sin(t * 5.3 + idx * 0.11)
+        let amp: Double = waveA * 0.52 + waveB * 0.30 + waveC * 0.18
+        let h: CGFloat = CGFloat(9.0 + 39.0 * amp) * u
+        let angle: Double = idx / Double(barCount) * 360.0
+        let colors: [Color] = [
+            Palette.magenta.opacity(0.90),
+            Palette.violet.opacity(0.95),
+            Palette.cyan.opacity(0.95)
+        ]
+        let barGradient = LinearGradient(colors: colors, startPoint: .bottom, endPoint: .top)
+        let offsetY: CGFloat = -(90.0 * u + h / 2)
+        let barOpacity: Double = 0.28 + 0.68 * amp
         return Capsule(style: .continuous)
-            .fill(
-                LinearGradient(
-                    colors: [
-                        Palette.magenta.opacity(0.90),
-                        Palette.violet.opacity(0.95),
-                        Palette.cyan.opacity(0.95)
-                    ],
-                    startPoint: .bottom,
-                    endPoint: .top
-                )
-            )
+            .fill(barGradient)
             .frame(width: 3.4 * u, height: h)
-            .offset(y: -(90.0 * u + h / 2))
+            .offset(y: offsetY)
             .rotationEffect(.degrees(angle))
-            .opacity(0.28 + 0.68 * amp)
+            .opacity(barOpacity)
     }
 
     // MARK: - Core disc
@@ -208,10 +205,11 @@ struct OrbView: View {
     }
 
     private func pulseRing(_ i: Int) -> some View {
-        let p = (t * 0.45 + Double(i) * 0.5).truncatingRemainder(dividingBy: 1.0)
-        let s = 0.30 + CGFloat(p) * 0.52
+        let p: Double = (t * 0.45 + Double(i) * 0.5).truncatingRemainder(dividingBy: 1.0)
+        let s: CGFloat = 0.30 + CGFloat(p) * 0.52
+        let ringColor: Color = Palette.cyan.opacity((1.0 - p) * 0.50)
         return Circle()
-            .stroke(Palette.cyan.opacity((1.0 - p) * 0.50), lineWidth: 1.2)
+            .stroke(ringColor, lineWidth: 1.2)
             .frame(width: size * 0.54, height: size * 0.54)
             .scaleEffect(s)
     }
